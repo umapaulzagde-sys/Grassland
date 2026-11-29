@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Grassland</string>
+    <string name="title_activity_main">Grassland</string>
+    <string name="package_name">com.grassland.app</string>
+    <string name="custom_url_scheme">com.grassland.app</string>
+</resources>
