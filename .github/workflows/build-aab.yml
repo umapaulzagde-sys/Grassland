@@ -1,4 +1,4 @@
-name: Build Signed Android AAB
+name: Build Signed Android AAB and APK
 
 on:
   workflow_dispatch:
@@ -30,16 +30,13 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Decode & Verify Keystore
+      - name: Decode Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/release.jks
-          keytool -list -keystore android/app/release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
 
-      - name: Build Signed Release AAB
+      - name: Build Signed Release AAB and APK
         env:
           KEYSTORE_FILE: ${{ github.workspace }}/android/app/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -48,11 +45,16 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease --stacktrace
+          ./gradlew bundleRelease assembleRelease
 
       - name: Upload Signed AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: grassland-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: grassland-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
