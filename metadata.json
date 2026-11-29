@@ -1,0 +1,11 @@
+{
+  "name": "Remix Grass Field Notebook (गवत क्षेत्रीय नोंदवही) 1",
+  "description": "वनस्पती प्रजाती ओळख, सर्वेक्षण व कुरण विकास. Compiled by Govind Mendhe, Forest Guard, Pench Tiger Reserve (govind.mendhe@gmail.com).",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

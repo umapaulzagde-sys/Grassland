@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "speciesId": "cajanus_cajanoides_wild",
+      "lang": "mr",
+      "voicePersona": "Kore",
+      "file": "pcm_cajanus_cajanoides_wild_mr_Kore_549a6ae2de.pcm",
+      "format": "pcm",
+      "sampleRate": 24000
+    }
+  ]
+}

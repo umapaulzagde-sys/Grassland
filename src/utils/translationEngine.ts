@@ -1,0 +1,258 @@
+/**
+ * Comprehensive Bilingual Translation Engine (I18N)
+ * Implements complete Marathi (मराठी) and English (English) localization
+ * with authentic forestry botanical term bank & Devanagari numerals
+ */
+
+import { Language, GrassSpecies, Palatability, LeafFeel } from '../types';
+import { toPlainBotanicalLanguage } from './plainLanguageSimplifier';
+
+export const BOTANICAL_TERMS_MR: Record<string, string> = {
+  'caryopsis': 'गवताचा छोटा दाणा / बी',
+  'awn': 'बियावरील बारीक टोकदार काटा (कुसळ)',
+  'awns': 'बियांवरील बारीक टोकदार काटे (कुसळे)',
+  'geniculate awn': 'मध्ये वाकलेला टोकदार काटा (कुसळ)',
+  'lemma': 'बियावरचे आतील पातळ टरफल',
+  'palea': 'बियावरचा आतील मऊ पापुद्रा',
+  'glume': 'बियाबाहेरचे टरफल',
+  'glumes': 'बियाबाहेरची टरफले',
+  'spikelet': 'फुलाची लहान लोंबी',
+  'spikelets': 'फुलांच्या लहान लोंब्या',
+  'raceme': 'एकामागोमाग फुलांचा लांब तुरा',
+  'racemes': 'एकामागोमाग फुलांचे लांब तुरे',
+  'panicle': 'फांद्या-फांद्यांचा पसरलेला फुलतुरा',
+  'panicles': 'फांद्या-फांद्यांचे पसरलेले फुलतुरे',
+  'culm': 'गवताची मुख्य काडी / खोड',
+  'culms': 'गवताच्या मुख्य काड्या / खोड',
+  'ligule': 'पान व काडीच्या बेचक्यातील पातळ पडदा किंवा लव',
+  'auricle': 'पानाच्या बुडाशी काडीला पकडणारे लहान कान',
+  'collar': 'पान आणि काडी जोडणारा बाहेरचा पट्टा',
+  'callus': 'बियाच्या तळाचा टोकदार भाग',
+  'involucre': 'बियाभोवतीचे काटेरी आवरण',
+  'bur': 'कपड्याला चिकटणारा काटेरी गोंडा',
+  'rugose': 'सुरकुत्या असलेले खडबडीत',
+  'hispid': 'कडक केसाळ',
+  'silky hairs': 'मऊ रेशमी केस',
+  'silky': 'रेशमी मऊ',
+  'bristle': 'कडक टोकदार केस',
+  'bristles': 'कडक टोकदार केस',
+  'plano-convex': 'एका बाजूने सपाट व दुसरीकडून फुगीर',
+  'ellipsoid': 'अंडाकृती लांबट गोल',
+  'oblong': 'लांबट आकाराचे',
+  'ovate': 'अंड्याच्या आकाराचे',
+  'lanceolate': 'भाल्याच्या पात्यासारखे लांबट टोकदार',
+  'subglobose': 'जवळपास गोलाकार',
+  'globose': 'पूर्ण गोलाकार',
+  'dorsally compressed': 'पाठीकडून चपटे दाबलेले',
+  'laterally compressed': 'दोन्ही बाजूंनी चपटे दाबलेले',
+  'compressed': 'चपटे दाबलेले',
+  'awnless': 'कुसळ नसलेले (बिनकुसळी)',
+  'sterile': 'बी न धरणारे',
+  'fertile': 'बी धरणारे',
+  'hybrid': 'संकरित जात',
+  'gregarious flowering': 'संपूर्ण रानात एकाच वेळी फुले येणे',
+  'propagated vegetatively': 'मुळांपासून किंवा काड्यांपासून नवीन रोप तयार होणे',
+  'perennial': 'अनेक वर्षे टिकणारे (बहुवार्षिक)',
+  'annual': 'एका हंगामापुरते वाढणारे (एकवार्षिक)',
+  'tussock': 'दाट झुबका / ठोंब',
+  'tufted': 'झुबकेदार वाढणारे',
+  'stoloniferous': 'जमिनीवरून धावणारी आडवी फांदी असलेले',
+  'rhizomatous': 'जमिनीखाली कंद किंवा गाठ असलेले'
+};
+
+// Convert English numerals to Marathi Devanagari numerals
+export function toMarathiNumerals(input: string | number): string {
+  const str = String(input);
+  const marathiDigits: Record<string, string> = {
+    '0': '०', '1': '१', '2': '२', '3': '३', '4': '४',
+    '5': '५', '6': '६', '7': '७', '8': '८', '9': '९'
+  };
+  return str.replace(/[0-9]/g, (d) => marathiDigits[d] || d);
+}
+
+// Deep localization for seed morphology & botanical descriptions
+export function translateSeedDescription(text: string, lang: Language): string {
+  if (!text) return text;
+  if (lang === 'en') return toPlainBotanicalLanguage(text, 'en');
+
+  let out = text;
+
+  // Measurement units
+  out = out.replace(/\bmm\b/gi, 'मिमी');
+  out = out.replace(/\bcm\b/gi, 'सेमी');
+  out = out.replace(/\bm\b/gi, 'मीटर');
+  out = out.replace(/\bkg\b/gi, 'किलो');
+  out = out.replace(/\bg\b/gi, 'ग्रॅम');
+
+  // Month ranges
+  out = out.replace(/August to December/gi, 'ऑगस्ट ते डिसेंबर');
+  out = out.replace(/September to January/gi, 'सप्टेंबर ते जानेवारी');
+  out = out.replace(/October to December/gi, 'ऑक्टोबर ते डिसेंबर');
+  out = out.replace(/November to January/gi, 'नोव्हेंबर ते जानेवारी');
+  out = out.replace(/July to October/gi, 'जुलै ते ऑक्टोबर');
+  out = out.replace(/August to October/gi, 'ऑगस्ट ते ऑक्टोबर');
+  out = out.replace(/September to November/gi, 'सप्टेंबर ते नोव्हेंबर');
+  out = out.replace(/Throughout the year/gi, 'वर्षभर');
+
+  // Botanical terminology mapping (plain everyday words)
+  out = out.replace(/Oblong-ellipsoid caryopsis/gi, 'लांबट गोल गवताचा दाणा (बी)');
+  out = out.replace(/Oblong-ellipsoid/gi, 'लांबट गोल');
+  out = out.replace(/dorsally compressed/gi, 'पाठीकडून चपटे दाबलेले');
+  out = out.replace(/laterally compressed/gi, 'दोन्ही बाजूंनी चपटे दाबलेले');
+  out = out.replace(/geniculate awn/gi, 'मध्ये वाकलेला टोकदार काटा (कुसळ)');
+  out = out.replace(/twisted geniculate awn/gi, 'पीळ असलेला वाकलेला काटा (कुसळ)');
+  out = out.replace(/slender twisted geniculate awn/gi, 'बारीक पीळदार वाकलेला काटा (कुसळ)');
+  out = out.replace(/Awn hygroscopic/gi, 'कुसळ दमट हवेत पीळ घेतो');
+  out = out.replace(/seeds easily adhere to animal coats/gi, 'बिया प्राण्यांच्या अंगावर सहज चिकटतात');
+  out = out.replace(/bearing a slender twisted geniculate awn/gi, 'आतील टरफलातून निघणारा बारीक पीळदार वाकलेला काटा (कुसळ)');
+  out = out.replace(/from the lemma/gi, 'बियाच्या आतील टरफलापासून');
+  out = out.replace(/light amber to reddish-brown/gi, 'फिकट पिवळसर ते लालसर-तपकिरी');
+  out = out.replace(/1,000 seed weight/gi, '१,००० बियांचे वजन');
+  out = out.replace(/approx\.?/gi, 'अंदाजे');
+  out = out.replace(/harvest/gi, 'काढणीचा काळ');
+  out = out.replace(/\bseeds per kg\b/gi, 'बिया प्रति किलो');
+  out = out.replace(/\bseeds per gram\b/gi, 'बिया प्रति ग्रॅम');
+  out = out.replace(/\bgermination\b/gi, 'उगवण क्षमता');
+  out = out.replace(/\bcaryopsis\b/gi, 'गवताचा छोटा दाणा (बी)');
+  out = out.replace(/\bseed rate\b/gi, 'बियाणे प्रमाण');
+  out = out.replace(/\bcollected in\b/gi, 'संकलन काळ:');
+
+  // Convert English numbers to Devanagari numerals & remove any leftover jargon
+  out = out.replace(/\d+(\.\d+)?/g, (match) => toMarathiNumerals(match));
+  out = toPlainBotanicalLanguage(out, lang);
+
+  return out;
+}
+
+export const I18N_STRINGS = {
+  mr: {
+    appTitle: 'Pench Flora & Grassland Field Atlas',
+    appSubtitle: 'पेंच वनस्पती अभ्यास कोश — गवत, वनवृक्ष, वनौषधी व शेंगवर्गीय झाडे',
+    compiledBy: 'app by govind mendhe',
+    contact: 'govind.mendhe@gmail.com',
+    online: 'ऑनलाईन',
+    offline: 'ऑफलाईन',
+    downloadBtn: 'संपूर्ण माहिती ऑफलाईन सेव्ह करा',
+    downloadDesc: 'सर्व झाडे-गवतांची माहिती, फोटो व ओळख की इंटरनेटशिवाय पाहण्यासाठी जतन करा',
+    seedLabel: 'बिया कशा दिसतात',
+    scientificName: 'शास्त्रीय नाव',
+    family: 'वनस्पती कुळ',
+    forageQuality: 'जनावरांना चारा',
+    season: 'फुले व फळे येण्याचा काळ',
+    leafTexture: 'पानाला हात लावल्यावर कसे वाटते',
+    search: 'झाड किंवा गवत शोधा (उदा. मारवेल, साग, पळस)...',
+    filter: 'गट निवडा',
+    allSpecies: 'सर्व झाडे व गवते',
+    sopTitle: 'बिया गोळा करण्याची सोपी पद्धत',
+    meadowSopTitle: 'कुरण जपण्याची माहिती',
+    toughIdTitle: 'सोपी वनस्पती ओळख की',
+    partsTitle: 'गवताचे भाग सोप्या भाषेत',
+    languageLabel: 'भाषा',
+    marathi: 'मराठी',
+    english: 'English',
+    noResults: 'तुम्ही शोधलेली वनस्पती सापडली नाही',
+    noResultsHint: 'दुसरे नाव टाकून पहा किंवा निवडलेला गट बदला.',
+    loading: 'माहिती उघडत आहे...',
+    allFilter: 'सर्व',
+    excellentFilter: 'उत्तम चारा',
+    moderateFilter: 'मध्यम चारा',
+    lowFilter: 'कमी / खाण्यायोग्य नाही',
+    seasonFilter: 'हंगाम',
+    backToList: 'यादीवर परत जा',
+    shareViaWhatsApp: 'ही माहिती शेअर करा',
+    copied: 'कॉपी झाले',
+    markComplete: 'पूर्ण झाले',
+    step: 'पायरी',
+    zoomFull: 'मोठा फोटो पहा',
+    offlinePackageReady: 'ऑफलाईन माहिती तयार आहे',
+    diagnosticFeatures: 'ओळखण्याच्या मुख्य खुणा',
+    growthHabit: 'झाडाची वाढ व उंची',
+    habitat: 'कुठे उगवते (जागा व माती)',
+    distribution: 'पेंच व महाराष्ट्रात कुठे सापडते',
+    nutritiveValue: 'जनावरांना व वन्यजीवांना उपयोग',
+    ecologicalRole: 'जंगलासाठी व प्राण्यांसाठी महत्त्व',
+    close: 'बंद करा'
+  },
+  en: {
+    appTitle: 'Pench Flora & Grassland Field Atlas',
+    appSubtitle: 'Pench Flora Study Guide — Native Grasses, Forest Trees, Medicinal Plants & Legumes',
+    compiledBy: 'app by govind mendhe',
+    contact: 'govind.mendhe@gmail.com',
+    online: 'Online',
+    offline: 'Offline',
+    downloadBtn: 'Save Full Guide for Offline Use',
+    downloadDesc: 'Store all species notes, photos & field keys so they work without internet',
+    seedLabel: 'What the Seeds Look Like',
+    scientificName: 'Scientific Name',
+    family: 'Plant Family',
+    forageQuality: 'Grazing Quality',
+    season: 'Flowering & Fruiting Season',
+    leafTexture: 'How the Leaf Feels',
+    search: 'Search plants (e.g., Marvel, Teak, Palash)...',
+    filter: 'Filter',
+    allSpecies: 'All Plants',
+    sopTitle: 'Seed Collection Guide',
+    meadowSopTitle: 'Grassland Care Guide',
+    toughIdTitle: 'Simple Plant ID Key',
+    partsTitle: 'Parts of a Grass Plant',
+    languageLabel: 'Language',
+    marathi: 'मराठी',
+    english: 'English',
+    noResults: 'No matching plants found',
+    noResultsHint: 'Try another local or scientific name, or clear filters.',
+    loading: 'Loading...',
+    allFilter: 'All',
+    excellentFilter: 'Great Fodder',
+    moderateFilter: 'Fair Fodder',
+    lowFilter: 'Low / Not Eaten',
+    seasonFilter: 'Season',
+    backToList: 'Back to List',
+    shareViaWhatsApp: 'Share Field Note',
+    copied: 'Copied to clipboard',
+    markComplete: 'Mark Complete',
+    step: 'Step',
+    zoomFull: 'View Full Photo',
+    offlinePackageReady: 'Offline Guide Ready',
+    diagnosticFeatures: 'Key Signs to Identify',
+    growthHabit: 'Growth & Height',
+    habitat: 'Where It Grows (Soil & Spot)',
+    distribution: 'Where Found in Pench & Maharashtra',
+    nutritiveValue: 'Fodder & Wildlife Use',
+    ecologicalRole: 'Importance for Forest & Wildlife',
+    close: 'Close'
+  }
+};
+
+export function tr(key: keyof typeof I18N_STRINGS.mr, lang: Language): string {
+  const chosenLang = lang === 'en' ? 'en' : 'mr';
+  return I18N_STRINGS[chosenLang][key] || I18N_STRINGS.mr[key] || String(key);
+}
+
+// Forage color coding matching user spec
+export function getForageAccentColor(palatability: Palatability): string {
+  switch (palatability) {
+    case 'High':
+      return '#66BB6A'; // Leaf green
+    case 'Medium':
+      return '#FFB300'; // Mustard / amber
+    case 'Low':
+    case 'Non-palatable':
+    case 'Toxic':
+    default:
+      return '#8D6E63'; // Dusty brown
+  }
+}
+
+export function getForageBadgeClass(palatability: Palatability): string {
+  switch (palatability) {
+    case 'High':
+      return 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+    case 'Medium':
+      return 'bg-amber-100 text-amber-900 border border-amber-300';
+    case 'Low':
+    case 'Non-palatable':
+    case 'Toxic':
+    default:
+      return 'bg-stone-200 text-stone-800 border border-stone-300';
+  }
+}
