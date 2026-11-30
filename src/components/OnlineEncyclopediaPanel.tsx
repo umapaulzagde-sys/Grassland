@@ -16,7 +16,8 @@ import {
   ArrowRightLeft,
   Maximize2,
   RefreshCw,
-  HeartHandshake
+  HeartHandshake,
+  AlertCircle
 } from 'lucide-react';
 import { GrassPhoto, GrassSpecies, Language } from '../types';
 import { CachedImg } from './CachedImg';
@@ -167,30 +168,51 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
     : isThisSpeciesSpeaking
     ? 'playing'
     : 'idle';
+  const [hasSavedVoiceClip, setHasSavedVoiceClip] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    aiVoicePlayer
+      .checkOfflineSaved(species.id, currentLang)
+      .then((saved) => {
+        if (mounted) setHasSavedVoiceClip(saved);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [species.id, currentLang, voiceSnap.isCurrentSavedOffline, voiceSnap.voicePersona]);
+
+  const activeVoiceBadge: 'Offline Studio Audio' | 'Device Voice' | 'Download Audio' =
+    isThisSpeciesSpeaking || isThisSpeciesLoading
+      ? voiceSnap.statusBadge ||
+        (voiceSnap.engine === 'offline_ai_vault' || voiceSnap.engine === 'ai_stream'
+          ? 'Offline Studio Audio'
+          : 'Device Voice')
+      : hasSavedVoiceClip
+      ? 'Offline Studio Audio'
+      : isOnline
+      ? 'Download Audio'
+      : 'Device Voice';
+
   const audioSourceLabel = isThisSpeciesSpeaking
     ? voiceSnap.engine === 'offline_ai_vault'
       ? currentLang === 'mr'
-        ? 'ऑफलाईन जतन AI आवाज सुरू'
+        ? 'ऑफलाईन स्टुडिओ ऑडिओ सुरू'
         : currentLang === 'hi'
-        ? 'ऑफ़लाइन सहेजा AI आवाज़ चालू'
-        : 'Offline Saved AI Voice'
+        ? 'ऑफ़लाइन स्टूडियो ऑडियो चालू'
+        : 'Offline Studio Audio'
       : voiceSnap.engine === 'ai_stream'
       ? currentLang === 'mr'
-        ? 'AI आवाज मार्गदर्शक सुरू'
+        ? 'AI स्टुडिओ आवाज सुरू'
         : currentLang === 'hi'
-        ? 'AI आवाज़ गाइड चालू'
-        : 'AI Voice Active'
-      : voiceSnap.quotaLimited
-      ? currentLang === 'mr'
-        ? 'AI आवाज दैनंदिन मर्यादा पूर्ण · तात्पुरता डिव्हाइस आवाज'
-        : currentLang === 'hi'
-        ? 'AI आवाज़ दैनिक सीमा पूर्ण · अस्थायी डिवाइस आवाज़'
-        : 'Daily AI Voice limit reached · Temporary device voice'
+        ? 'AI स्टूडियो आवाज़ चालू'
+        : 'Offline Studio Audio'
       : currentLang === 'mr'
-      ? 'ऑफलाईन आवाज सुरू'
+      ? 'डिव्हाइस आवाज सुरू'
       : currentLang === 'hi'
-      ? 'ऑफ़लाइन आवाज़ चालू'
-      : 'Offline Voice'
+      ? 'डिवाइस आवाज़ चालू'
+      : 'Device Voice'
     : '';
 
   const formatNum = (n: number) => (currentLang === 'en' ? String(n) : toMarathiNumerals(n));
@@ -495,10 +517,32 @@ export const OnlineEncyclopediaPanel: React.FC<OnlineEncyclopediaPanelProps> = (
           </div>
         </div>
 
-        {audioSourceLabel && audioState === 'playing' && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-300/30 text-xs font-bold text-amber-100">
-            <Volume2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span className="truncate">{audioSourceLabel}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+              activeVoiceBadge === 'Offline Studio Audio'
+                ? 'bg-emerald-500/18 text-emerald-200 border-emerald-400/35'
+                : activeVoiceBadge === 'Device Voice'
+                ? 'bg-sky-500/18 text-sky-200 border-sky-400/35'
+                : 'bg-amber-400/15 text-amber-200 border-amber-300/35'
+            }`}
+          >
+            <Volume2 className="w-3 h-3 shrink-0" />
+            <span>{activeVoiceBadge}</span>
+          </span>
+
+          {audioSourceLabel && audioState === 'playing' && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="truncate">{audioSourceLabel}</span>
+            </span>
+          )}
+        </div>
+
+        {voiceSnap.voiceWarning && (isThisSpeciesSpeaking || isAnyPointPlaying || voiceSnap.activeSpeciesId === null) && (
+          <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs text-amber-100 leading-snug">
+            <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <span>{voiceSnap.voiceWarning}</span>
           </div>
         )}
 

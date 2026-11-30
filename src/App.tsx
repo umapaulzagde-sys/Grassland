@@ -61,7 +61,6 @@ import {
 } from './services/rectificationSync';
 import { ForestAmbienceBackdrop } from './components/ForestAmbienceBackdrop';
 import { forestSoundscape } from './services/forestSoundscape';
-import { AppSplashScreen, StartupTaskItem } from './components/AppSplashScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { initializeAppWorkspace, triggerHaptic } from './services/mobileAppCapabilities';
 import { initFontScaleListener } from './utils/fontScale';
@@ -152,50 +151,6 @@ export default function App() {
   }, [allSpecies.length, cachedPhotos.length]);
 
   // Branded Official Pench Logo Startup Splash & Live Background Work Progress
-  const [showSplash, setShowSplash] = useState<boolean>(true);
-  const [splashFading, setSplashFading] = useState<boolean>(false);
-  const [splashProgress, setSplashProgress] = useState<number>(8);
-  const [splashStepLabel, setSplashStepLabel] = useState<string>('अ‍ॅप फोल्डर व स्टोरेज सज्ज होत आहे...');
-  const [startupTasks, setStartupTasks] = useState<StartupTaskItem[]>([
-    {
-      id: 'workspace',
-      labelMr: 'GrassFieldNotebook/ अ‍ॅप फोल्डर व सुरक्षित स्टोरेज',
-      labelHi: 'GrassFieldNotebook/ ऐप फ़ोल्डर व सुरक्षित स्टोरेज',
-      labelEn: 'Creating GrassFieldNotebook/ app folder',
-      status: 'running'
-    },
-    {
-      id: 'catalog',
-      labelMr: 'पेंच वनस्पती व गवत डेटाबेस लोड करणे',
-      labelHi: 'पेंच वनस्पति व घास डेटाबेस लोड करना',
-      labelEn: 'Loading Pench flora & grass catalog',
-      status: 'pending'
-    },
-    {
-      id: 'cache',
-      labelMr: 'ऑफलाईन फोटो कॅश व सर्व्हिस वर्कर तपासणी',
-      labelHi: 'ऑफ़लाइन फोटो कैश व सर्विस वर्कर जांच',
-      labelEn: 'Verifying offline photos & cache',
-      status: 'pending'
-    },
-    {
-      id: 'ready',
-      labelMr: 'क्षेत्रीय अ‍ॅटलास व भाषा इंजिन सुरू करणे',
-      labelHi: 'क्षेत्रीय एटलस व भाषा इंजन शुरू करना',
-      labelEn: 'Preparing field atlas & language',
-      status: 'pending'
-    }
-  ]);
-
-  const updateStartupTask = (
-    id: string,
-    status: 'pending' | 'running' | 'done',
-    detail?: string
-  ) => {
-    setStartupTasks((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status, detail: detail ?? item.detail } : item))
-    );
-  };
 
   const handleToggleForestSound = () => {
     if (forestSoundEnabled) {
@@ -325,63 +280,14 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Initialize mobile workspace folder, IndexedDB catalog, offline photo cache & live startup splash
+  // Silently initialize mobile workspace folder, IndexedDB catalog, offline photo cache & health monitor
   useEffect(() => {
-    const mountTime = Date.now();
-    let splashFinished = false;
-
-    const dismissSplash = () => {
-      if (splashFinished) return;
-      splashFinished = true;
-      setSplashProgress(100);
-      setSplashFading(true);
-      setTimeout(() => {
-        setShowSplash(false);
-      }, 380);
-    };
-
-    // Hard safety fallback so slow/offline devices never stall on splash
-    const hardSafetyTimer = window.setTimeout(() => {
-      dismissSplash();
-    }, 3600);
-
     async function initAppData() {
       try {
-        const storedLang = (localStorage.getItem('lang') as Language) || 'mr';
-        const pickStepText = (mr: string, hi: string, en: string) =>
-          storedLang === 'mr' ? mr : storedLang === 'hi' ? hi : en;
-
-        // Step 1: Create & verify dedicated GrassFieldNotebook/ mobile app folder & persistent storage
-        setSplashStepLabel(
-          pickStepText(
-            'GrassFieldNotebook/ अ‍ॅप फोल्डर तयार होत आहे...',
-            'GrassFieldNotebook/ ऐप फ़ोल्डर तैयार हो रहा है...',
-            'Initializing GrassFieldNotebook/ app folder...'
-          )
-        );
-        updateStartupTask('workspace', 'running');
-        setSplashProgress(22);
-
-        const folderStatus = await initializeAppWorkspace(coreGrassSpecies.length);
-        updateStartupTask(
-          'workspace',
-          'done',
-          folderStatus.nativeFsSupported || folderStatus.opfsSupported
-            ? `${folderStatus.subfolders.length} folders`
-            : 'Ready'
-        );
+        // Step 1: Create & verify dedicated GrassFieldNotebook/ mobile app folder & persistent storage silently
+        await initializeAppWorkspace(coreGrassSpecies.length);
 
         // Step 2: Load Settings & Pench Flora Catalog from IndexedDB
-        setSplashStepLabel(
-          pickStepText(
-            'वनस्पती व गवत डेटाबेस लोड होत आहे...',
-            'वनस्पति व घास डेटाबेस लोड हो रहा है...',
-            'Loading Pench flora & grassland catalog...'
-          )
-        );
-        updateStartupTask('catalog', 'running');
-        setSplashProgress(48);
-
         const [loadedSettings, dynamicSpecies, serverCustomSpecies] = await Promise.all([
           dbService.getSettings(),
           dbService.getAllDynamicSpecies(),
@@ -408,21 +314,9 @@ export default function App() {
             }
           });
         }
-        const totalSpeciesCount = uniqueSpeciesMap.size;
         setAllSpecies(Array.from(uniqueSpeciesMap.values()));
-        updateStartupTask('catalog', 'done', `${totalSpeciesCount} taxa`);
 
         // Step 3: Hydrate Browser Cache + IndexedDB offline image index & purge invalid placeholders
-        setSplashStepLabel(
-          pickStepText(
-            'ऑफलाईन फोटो कॅश व आरोग्य तपासणी सुरू...',
-            'ऑफ़लाइन फोटो कैश व स्वास्थ्य जांच जारी...',
-            'Verifying offline photo cache & service worker...'
-          )
-        );
-        updateStartupTask('cache', 'running');
-        setSplashProgress(74);
-
         const [cacheStats, photos] = await Promise.all([
           offlineCacheService.hydrateOfflineCache(),
           purgeSvgPhotosFromCache().then(() => dbService.getAllPhotos())
@@ -432,7 +326,6 @@ export default function App() {
         }
         setCachedPhotos(photos);
 
-        // Sync offline stats silently (all download & offline actions are initiated strictly from Settings)
         if (cacheStats.isReady && cacheStats.count > 0) {
           healthMonitor.markOfflinePackageReady(
             cacheStats.count,
@@ -440,23 +333,8 @@ export default function App() {
             cacheStats.storageBackend === 'none' ? 'idb' : cacheStats.storageBackend
           );
         }
-        updateStartupTask(
-          'cache',
-          'done',
-          cacheStats.count > 0 ? `${cacheStats.count} cached` : 'Ready'
-        );
 
-        // Step 4: Start Autonomous Health Monitor & Prepare Atlas
-        setSplashStepLabel(
-          pickStepText(
-            'पेंच क्षेत्रीय अ‍ॅटलास सज्ज आहे!',
-            'पेंच क्षेत्रीय एटलस तैयार है!',
-            'Pench Field Atlas is ready!'
-          )
-        );
-        updateStartupTask('ready', 'running');
-        setSplashProgress(94);
-
+        // Step 4: Start Autonomous Health Monitor silently in background
         healthMonitor.startAutonomousLoop();
 
         // Non-blocking background incremental delta sync if online
@@ -484,20 +362,8 @@ export default function App() {
               setIncrementalSyncNote('');
             });
         }
-
-        updateStartupTask('ready', 'done', 'OK');
-        setSplashProgress(100);
-
-        // Ensure users briefly see the official Pench Tiger Reserve logo & completed startup tasks smoothly
-        const elapsed = Date.now() - mountTime;
-        const minSplashMs = 1150;
-        const remaining = Math.max(220, minSplashMs - elapsed);
-        window.setTimeout(() => {
-          dismissSplash();
-        }, remaining);
       } catch (err) {
         console.error('Initialization error:', err);
-        dismissSplash();
       }
     }
 
@@ -558,7 +424,6 @@ export default function App() {
     });
 
     return () => {
-      window.clearTimeout(hardSafetyTimer);
       unsubSpecies();
       unsubObservations();
       unsubRectifications();
@@ -666,15 +531,6 @@ export default function App() {
 
   return (
     <div className="relative isolate min-h-screen forest-mist-canvas flex flex-col font-sans text-[#14261C] selection:bg-emerald-200">
-      {/* Official Pench Tiger Reserve Logo Startup Splash & Live Background Work Screen */}
-      <AppSplashScreen
-        visible={showSplash}
-        fadingOut={splashFading}
-        progress={splashProgress}
-        currentStepLabel={splashStepLabel}
-        tasks={startupTasks}
-        lang={settings.language}
-      />
 
       {/* Offline Connectivity Banner for Deep Forest Field Use */}
       <OfflineIndicator currentLang={settings.language} />
@@ -991,100 +847,108 @@ export default function App() {
       {!inspectedSpecies && (
         <nav
           aria-label="Main navigation"
-          className="fixed bottom-0 left-0 right-0 z-40 print:hidden bg-[#061810]/94 backdrop-blur-xl border-t border-white/12 px-2 pt-1 pb-[calc(0.35rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.35)]"
+          className="fixed bottom-0 left-0 right-0 z-40 print:hidden bg-[#061810]/94 backdrop-blur-xl border-t border-white/12 px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] flex flex-col shadow-[0_-8px_24px_rgba(0,0,0,0.35)]"
         >
-          {/* Tab 1: Home Hub */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('species');
-              setSpeciesViewMode('home');
-              setInspectedSpecies(null);
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
-            className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
-              activeTab === 'species'
-                ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
-                : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
-            }`}
-          >
-            {activeTab === 'species' && (
-              <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-            )}
-            <Home className={`w-[18px] h-[18px] ${activeTab === 'species' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
-            <span className="text-xs mt-0.5 whitespace-nowrap">
-              {settings.language === 'mr' ? 'मुख्यपान' : settings.language === 'hi' ? 'मुख्य' : 'Home'}
-            </span>
-          </button>
+          <div className="grid grid-cols-4 gap-1">
+            {/* Tab 1: Home Hub */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('species');
+                setSpeciesViewMode('home');
+                setInspectedSpecies(null);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                activeTab === 'species'
+                  ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
+                  : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
+              }`}
+            >
+              {activeTab === 'species' && (
+                <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+              )}
+              <Home className={`w-[18px] h-[18px] ${activeTab === 'species' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
+              <span className="text-xs mt-0.5 whitespace-nowrap">
+                {settings.language === 'mr' ? 'मुख्यपान' : settings.language === 'hi' ? 'मुख्य' : 'Home'}
+              </span>
+            </button>
 
-          {/* Tab 2: Identify */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('identify');
-              setInspectedSpecies(null);
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
-            className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
-              activeTab === 'identify'
-                ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
-                : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
-            }`}
-          >
-            {activeTab === 'identify' && (
-              <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-            )}
-            <Compass className={`w-[18px] h-[18px] ${activeTab === 'identify' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
-            <span className="text-xs mt-0.5 whitespace-nowrap">
-              {settings.language === 'mr' ? 'ओळखा' : settings.language === 'hi' ? 'पहचानें' : 'Identify'}
-            </span>
-          </button>
+            {/* Tab 2: Identify */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('identify');
+                setInspectedSpecies(null);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                activeTab === 'identify'
+                  ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
+                  : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
+              }`}
+            >
+              {activeTab === 'identify' && (
+                <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+              )}
+              <Compass className={`w-[18px] h-[18px] ${activeTab === 'identify' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
+              <span className="text-xs mt-0.5 whitespace-nowrap">
+                {settings.language === 'mr' ? 'ओळखा' : settings.language === 'hi' ? 'पहचानें' : 'Identify'}
+              </span>
+            </button>
 
-          {/* Tab 3: Add Species (Zero Login Required) */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('add_species');
-              setInspectedSpecies(null);
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
-            className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
-              activeTab === 'add_species'
-                ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
-                : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
-            }`}
-          >
-            {activeTab === 'add_species' && (
-              <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-            )}
-            <PlusCircle className={`w-[18px] h-[18px] ${activeTab === 'add_species' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
-            <span className="text-xs mt-0.5 whitespace-nowrap">
-              {settings.language === 'mr' ? 'प्रजाती जोडा' : settings.language === 'hi' ? 'प्रजाति जोड़ें' : 'Add Species'}
-            </span>
-          </button>
+            {/* Tab 3: Add Species (Zero Login Required) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('add_species');
+                setInspectedSpecies(null);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                activeTab === 'add_species'
+                  ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
+                  : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
+              }`}
+            >
+              {activeTab === 'add_species' && (
+                <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+              )}
+              <PlusCircle className={`w-[18px] h-[18px] ${activeTab === 'add_species' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
+              <span className="text-xs mt-0.5 whitespace-nowrap">
+                {settings.language === 'mr' ? 'प्रजाती जोडा' : settings.language === 'hi' ? 'प्रजाति जोड़ें' : 'Add Species'}
+              </span>
+            </button>
 
-          {/* Tab 4: Settings */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('settings');
-              setInspectedSpecies(null);
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
-            className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
-                : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
-            }`}
+            {/* Tab 4: Settings */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('settings');
+                setInspectedSpecies(null);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className={`relative min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-emerald-500/18 text-[#34D399] font-semibold'
+                  : 'text-emerald-100/65 hover:text-white hover:bg-white/6'
+              }`}
+            >
+              {activeTab === 'settings' && (
+                <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+              )}
+              <Settings className={`w-[18px] h-[18px] ${activeTab === 'settings' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
+              <span className="text-xs mt-0.5 whitespace-nowrap">
+                {settings.language === 'mr' ? 'सेटिंग' : settings.language === 'hi' ? 'सेटिंग' : 'Settings'}
+              </span>
+            </button>
+          </div>
+          <div
+            data-no-dom-translate="true"
+            className="text-center text-[11px] leading-tight text-emerald-100/40 pt-0.5 select-none tracking-wide"
           >
-            {activeTab === 'settings' && (
-              <span className="absolute top-0.5 w-6 h-[2.5px] rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-            )}
-            <Settings className={`w-[18px] h-[18px] ${activeTab === 'settings' ? 'text-[#34D399]' : 'text-emerald-100/65'}`} />
-            <span className="text-xs mt-0.5 whitespace-nowrap">
-              {settings.language === 'mr' ? 'सेटिंग' : settings.language === 'hi' ? 'सेटिंग' : 'Settings'}
-            </span>
-          </button>
+            Go.Men
+          </div>
         </nav>
       )}
     </div>

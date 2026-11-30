@@ -10,7 +10,45 @@
  * so species opened in Airplane Mode / deep forest play the exact HD AI-generated voice with zero internet.
  */
 
+import { Capacitor } from '@capacitor/core';
 import { nativeStorage, SupportedAudioExt } from './nativeStorage';
+
+/**
+ * Returns true when running inside a standalone Capacitor Android/iOS APK
+ * or local WebView bundle (where Express `/api/*` routes do not exist).
+ */
+export function isStandaloneNativeApp(): boolean {
+  try {
+    if (Capacitor.isNativePlatform()) return true;
+  } catch {}
+  if (typeof window !== 'undefined') {
+    const proto = window.location?.protocol || '';
+    if (proto === 'file:' || proto === 'capacitor:' || proto === 'ionic:') {
+      return true;
+    }
+  }
+  return nativeStorage.isNativePlatform();
+}
+
+/**
+ * Resolves the TTS backend base URL safely:
+ * - In standalone APK mode, NEVER returns a relative `/api/*` path; only returns
+ *   an explicit `VITE_API_BASE_URL` if configured at build time, otherwise `null`.
+ * - In web/server mode, returns `''` so `/api/encyclopedia/speak-stream` works.
+ */
+export function getVoiceApiBaseUrl(): string | null {
+  const configured =
+    typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_BASE_URL
+      ? String((import.meta as any).env.VITE_API_BASE_URL).trim().replace(/\/+$/, '')
+      : '';
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured;
+  }
+  if (isStandaloneNativeApp()) {
+    return null;
+  }
+  return '';
+}
 
 const DB_NAME = 'pench_ai_voice_vault_v1';
 const STORE_NAME = 'voice_clips';

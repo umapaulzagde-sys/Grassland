@@ -269,26 +269,29 @@ function buildForestTree(t: TreeSpecInput): GrassSpecies {
       ? {
           treeSeasons: {
             monsoon: {
+              url: media.monsoon?.url || '',
               ...(media.monsoon || {}),
               captionMr: t.seasons.monsoonMr,
               captionEn: t.seasons.monsoonEn
             },
             winter: {
+              url: media.winter?.url || '',
               ...(media.winter || {}),
               captionMr: t.seasons.winterMr,
               captionEn: t.seasons.winterEn
             },
             summer: {
+              url: media.summer?.url || '',
               ...(media.summer || {}),
               captionMr: t.seasons.summerMr,
               captionEn: t.seasons.summerEn
             }
           },
           treeParts: {
-            trunk: { ...(media.trunk || {}), captionMr: t.parts.trunkMr, captionEn: t.parts.trunkEn },
-            leaves: { ...(media.leaves || {}), captionMr: t.parts.leavesMr, captionEn: t.parts.leavesEn },
-            flowers: { ...(media.flowers || {}), captionMr: t.parts.flowersMr, captionEn: t.parts.flowersEn },
-            fruit: { ...(media.fruit || {}), captionMr: t.parts.fruitMr, captionEn: t.parts.fruitEn }
+            trunk: { url: media.trunk?.url || '', ...(media.trunk || {}), captionMr: t.parts.trunkMr, captionEn: t.parts.trunkEn },
+            leaves: { url: media.leaves?.url || '', ...(media.leaves || {}), captionMr: t.parts.leavesMr, captionEn: t.parts.leavesEn },
+            flowers: { url: media.flowers?.url || '', ...(media.flowers || {}), captionMr: t.parts.flowersMr, captionEn: t.parts.flowersEn },
+            fruit: { url: media.fruit?.url || '', ...(media.fruit || {}), captionMr: t.parts.fruitMr, captionEn: t.parts.fruitEn }
           }
         }
       : {}),

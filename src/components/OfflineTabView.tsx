@@ -153,9 +153,6 @@ export const OfflineTabView: React.FC<OfflineTabViewProps> = ({
             ? 'पेंच वनस्पती अभ्यास ॲटलस • स्वतंत्र शैक्षणिक ऑफलाईन मार्गदर्शक'
             : 'Pench Flora Field Atlas • Independent Educational Offline Study Guide'}
         </p>
-        <p className="text-emerald-800 font-semibold mt-0.5">
-          app by govind mendhe
-        </p>
       </div>
     </div>
   );

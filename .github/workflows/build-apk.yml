@@ -1,0 +1,92 @@
+name: Build Standalone Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies (including Capacitor Filesystem & TTS plugins)
+        run: npm install --legacy-peer-deps
+
+      - name: Build Vite production web bundle
+        run: npm run build
+
+      - name: Initialize Capacitor Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Sync web assets & native Capacitor plugins into Android project
+        run: npx cap sync android
+
+      - name: Configure AndroidManifest.xml permissions & Android 11+ TTS queries
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          node -e '
+            const fs = require("fs");
+            const file = process.argv[1];
+            let xml = fs.readFileSync(file, "utf8");
+            const perms = [
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE",
+              "android.permission.INTERNET"
+            ];
+            for (const p of perms) {
+              if (!xml.includes(p)) {
+                xml = xml.replace(
+                  /<application\b/,
+                  `    <uses-permission android:name="${p}" />\n    <application`
+                );
+              }
+            }
+            if (!xml.includes("android.intent.action.TTS_SERVICE")) {
+              const ttsQueries = [
+                "    <queries>",
+                "        <intent>",
+                "            <action android:name=\"android.intent.action.TTS_SERVICE\" />",
+                "        </intent>",
+                "    </queries>",
+                "    <application"
+              ].join("\n");
+              xml = xml.replace(/<application\b/, ttsQueries);
+            }
+            fs.writeFileSync(file, xml, "utf8");
+          ' "$MANIFEST"
+
+      - name: Build Debug APK via Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload app-debug.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pench-flora-field-atlas-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

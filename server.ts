@@ -4857,11 +4857,7 @@ async function startServer() {
           : {
               server: httpServer
             },
-        ws: isHmrDisabled
-          ? false
-          : {
-              server: httpServer
-            }
+        ws: isHmrDisabled ? false : undefined
       },
       appType: 'spa'
     });

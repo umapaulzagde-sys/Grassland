@@ -1076,21 +1076,15 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         </div>
       </section>
 
-      {/* 6. Quiet Frameless Attribution & Educational Disclaimer Footer */}
+      {/* 6. Quiet Frameless Educational Disclaimer Footer */}
       <footer
         data-no-dom-translate="true"
-        className="pt-3 border-t border-white/12 flex flex-col gap-1.5 text-xs text-emerald-100/80 px-0.5"
+        className="pt-3 border-t border-white/12 flex flex-col gap-1 text-xs text-emerald-100/75 px-0.5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="font-display-atlas font-semibold text-white/95">
-              Pench Flora &amp; Grassland Field Atlas
-            </span>
-            <span className="text-white/30" aria-hidden="true">·</span>
-            <span className="text-white font-medium">app by govind mendhe</span>
-          </div>
-        </div>
-        <p className="text-xs text-emerald-100/65 leading-relaxed">
+        <span className="font-display-atlas font-semibold text-white/95">
+          Pench Flora &amp; Grassland Field Atlas
+        </span>
+        <p className="text-xs text-emerald-100/60 leading-relaxed">
           Independent educational botanical study guide — not an official app of Pench Tiger Reserve or any government department.
         </p>
       </footer>

@@ -3635,6 +3635,27 @@ export const SpeciesDetail: React.FC<SpeciesDetailProps> = ({
         />
       )}
 
+      {/* Compact Voice Mode Indicator & Missing Offline Voice Warning */}
+      {(isVoicePlaying || (voiceSnap.voiceWarning && (voiceSnap.activeSpeciesId === species.id || voiceSnap.activeSpeciesId === null))) && (
+        <div className="fixed bottom-[64px] left-3 right-3 z-40 print:hidden max-w-xl mx-auto pointer-events-auto">
+          <div className="rounded-xl bg-[#071F14]/95 backdrop-blur-md border border-emerald-400/30 px-3 py-2 shadow-lg flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <Volume2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              <span className="font-bold text-emerald-100 truncate">
+                {voiceSnap.voiceWarning
+                  ? voiceSnap.voiceWarning
+                  : voiceSnap.statusBadge || 'Device Voice'}
+              </span>
+            </div>
+            {isVoicePlaying && (
+              <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-emerald-200 whitespace-nowrap">
+                {voiceSnap.statusBadge || 'Device Voice'}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Dedicated Species Page Bottom Action Bar (Back, Voice, Compare, Favorite, Share) */}
       <nav
         aria-label={currentLang === 'mr' ? 'प्रजाती कृती पट्टी' : currentLang === 'hi' ? 'प्रजाति एक्शन बार' : 'Species actions'}
